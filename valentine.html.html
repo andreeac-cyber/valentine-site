@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="UTF-8">
+<title>Valentine 💖</title>
+<style>
+body {
+    margin:0;
+    font-family:'Comic Sans MS', cursive;
+    text-align:center;
+    overflow:hidden;
+    background:pink;
+}
+
+#overlay {
+    position:fixed;
+    top:0;
+    left:0;
+    width:100vw;
+    height:100vh;
+    background:pink;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    z-index:10;
+    flex-direction:column;
+}
+
+#playBtn {
+    font-size:40px;
+    padding:30px 60px;
+    border:none;
+    border-radius:20px;
+    cursor:pointer;
+    background:hotpink;
+    color:white;
+    transition:transform 0.2s;
+}
+#playBtn:hover { transform:scale(1.1); }
+
+h1 {
+    margin-top:70px;
+    font-size:42px;
+    position:relative;
+    z-index:2;
+}
+
+button {
+    font-size:26px;
+    padding:18px 40px;
+    margin:20px;
+    border-radius:18px;
+    border:none;
+    cursor:pointer;
+    position:relative;
+    z-index:2;
+    transition:transform 0.3s;
+}
+#yes { background-color:hotpink; color:white; }
+#no { background-color:lightgray; position:absolute; }
+
+.threat {
+    position:fixed;
+    color:#b30059;
+    animation:pop 0.3s ease-out;
+    z-index:3;
+}
+@keyframes pop { from {transform:scale(0);} to{transform:scale(1);} }
+
+.heart {
+    position:fixed;
+    top:-60px;
+    font-size:52px;
+    animation:fall linear forwards;
+    pointer-events:none;
+}
+@keyframes fall { to{ transform:translateY(110vh);} }
+
+.explosion { animation:explode 1s forwards; }
+@keyframes explode { from{scale(0);opacity:1;} to{scale(3);opacity:0;} }
+
+.gifs img { width:220px; margin:10px; border-radius:20px; }
+
+</style>
+</head>
+<body>
+
+<!-- OVERLAY -->
+<div id="overlay">
+    <button id="playBtn">Play Music 🎷💖</button>
+</div>
+
+<!-- PAGINA PRINCIPALĂ -->
+<h1 id="question">Will you be my Valentine, <span id="name"></span>? 💘</h1>
+<button id="yes" onclick="yesClicked()">YES 💕</button>
+<button id="no" onclick="noClicked()">NO 😢</button>
+
+<audio id="music" preload="auto">
+    <source src="CarelessWisper.mp3" type="audio/mpeg">
+</audio>
+
+<div class="gifs" id="gifs"></div>
+
+<script>
+const nume="ȚUCAAAAA"; // schimbă numele
+document.getElementById("name").innerText=nume;
+
+const overlay=document.getElementById("overlay");
+const playBtn=document.getElementById("playBtn");
+const music=document.getElementById("music");
+
+/* PORNIRE MUZICĂ LA CLICK LEGAL */
+playBtn.addEventListener("click",()=>{
+    music.volume=0.7;
+    music.play().catch(()=>{});
+    overlay.style.display="none";
+});
+
+const threats=[
+"ARE YOU SUREEEE? 😏",
+"you broke my hearttttt 💔",
+"WRONG ANSWER!!! 😌",
+"YES arată din ce în ce mai bine 👀",
+"Universul insistă 🌍💖",
+"Te apropii de DA 😈"
+];
+let threatSize=22, yesScale=1, threatIndex=0;
+
+/* NO click */
+function noClicked(){
+    const noBtn=document.getElementById("no");
+    noBtn.style.left=Math.random()*(window.innerWidth-120)+"px";
+    noBtn.style.top=Math.random()*(window.innerHeight-60)+"px";
+
+    const t=document.createElement("div");
+    t.className="threat";
+    t.innerText=threats[threatIndex%threats.length];
+    threatSize+=6;
+    t.style.fontSize=threatSize+"px";
+    t.style.left=Math.random()*70+"vw";
+    t.style.top=Math.random()*70+"vh";
+    document.body.appendChild(t);
+    threatIndex++;
+
+    yesScale+=0.25;
+    document.getElementById("yes").style.transform=`scale(${yesScale})`;
+}
+
+/* YES click */
+function yesClicked(){
+    document.getElementById("yes").style.display="none";
+    document.getElementById("no").style.display="none";
+    document.querySelectorAll(".threat").forEach(t=>t.remove());
+
+    document.getElementById("question").innerHTML=
+        "ȘTIAM EUUU 💖💖💖<br>Te iubesc, "+nume+"! 😘";
+
+    explodeHearts();
+    startRain();
+    showGifs();
+}
+
+function explodeHearts(){
+    for(let i=0;i<50;i++){
+        const h=document.createElement("div");
+        h.className="heart explosion";
+        h.innerHTML="💖";
+        h.style.left="50vw";
+        h.style.top="50vh";
+        document.body.appendChild(h);
+        setTimeout(()=>h.remove(),1000);
+    }
+}
+
+function startRain(){
+    setInterval(()=>{
+        const h=document.createElement("div");
+        h.className="heart";
+        h.innerHTML="💖";
+        h.style.left=Math.random()*100+"vw";
+        h.style.animationDuration=(2+Math.random()*3)+"s";
+        document.body.appendChild(h);
+        setTimeout(()=>h.remove(),6000);
+    },120);
+}
+
+function showGifs(){
+    document.getElementById("gifs").innerHTML=`
+    <img src="https://media.giphy.com/media/l0MYt5jPR6QX5pnqM/giphy.gif">
+    <img src="https://media.giphy.com/media/3oriO0OEd9QIDdllqo/giphy.gif">
+    <img src="https://media.giphy.com/media/26BRv0ThflsHCqDrG/giphy.gif">
+    `;
+}
+</script>
+
+</body>
+</html>
